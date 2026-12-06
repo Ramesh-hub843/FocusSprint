@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4efe5">
+  <title>Focus Sprint</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://sdk.scdn.co/spotify-player.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name"><span class="brand-focus">Focus</span> <span class="brand-sprint">Sprint</span></span>
+      </div>
+      <div class="header-meta">
+        <time class="today-date" id="todayDate"></time>
+        <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Mute sound">
+        <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 2.5a7 7 0 0 1 0 9M18 5a10 10 0 0 1 0 14"/></svg>
+          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="workspace" aria-label="Focus timer">
+      <div class="focus-panel">
+        <div class="task-heading">
+          <label for="taskInput">Current sprint</label>
+          <input id="taskInput" type="text" maxlength="64" placeholder="What are you working on?" autocomplete="off">
+        </div>
+
+        <div class="timer-wrap">
+          <svg class="progress-ring" viewBox="0 0 320 320" aria-hidden="true">
+            <circle class="ring-track" cx="160" cy="160" r="146"></circle>
+            <circle class="ring-progress" id="ringProgress" cx="160" cy="160" r="146"></circle>
+          </svg>
+          <div class="timer-content">
+            <div class="mode-label" id="modeLabel">FOCUS</div>
+            <time id="timeDisplay" datetime="PT25M">25:00</time>
+            <div class="round-label" id="roundLabel">Sprint 1 of 4</div>
+            <div class="sprint-dots" id="sprintDots" aria-label="Sprint progress"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="secondary-button" id="resetButton" type="button" title="Reset (R)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M5.5 15a8 8 0 1 0 2-8.5L4 10"/></svg>
+            Reset
+          </button>
+          <button class="skip-button" id="skipButton" type="button" title="Start the next focus sprint">
+            Skip break
+          </button>
+          <button class="primary-button" id="startButton" type="button">
+            <span class="play-icon" aria-hidden="true"></span>
+            <span id="startLabel">Start sprint</span>
+          </button>
+        </div>
+
+        <div class="front-options" aria-label="Timer options">
+          <label>Focus <span><input id="focusLength" type="number" min="1" max="90" value="25"> min</span></label>
+          <label>Break <span><input id="breakLength" type="number" min="1" max="30" value="5"> min</span></label>
+        </div>
+
+        <section class="spotify-widget" id="spotifyWidget" aria-label="Spotify playback">
+          <div class="spotify-heading">
+            <span class="spotify-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div>
+              <strong>Spotify</strong>
+              <span id="spotifyStatus">Not connected</span>
+            </div>
+          </div>
+          <div class="spotify-actions">
+            <button class="spotify-connect" id="spotifyConnect" type="button">Connect</button>
+            <button class="spotify-toggle" id="spotifyToggle" type="button" aria-label="Play or pause Spotify" disabled>
+              <span class="spotify-play" aria-hidden="true"></span>
+            </button>
+            <input class="spotify-volume" id="spotifyVolume" type="range" min="0" max="100" value="35" aria-label="Spotify volume" disabled>
+          </div>
+          <label class="spotify-break-mix">Break mix
+            <input id="spotifyBreakMix" type="text" placeholder="Spotify playlist URI" autocomplete="off">
+          </label>
+        </section>
+
+        <section class="local-widget" id="localWidget" aria-label="Local music player">
+          <div class="local-heading">
+            <span class="local-icon" aria-hidden="true"><i></i></span>
+            <div>
+              <strong id="localTrackName">No local songs</strong>
+              <span id="localTrackStatus">Choose downloaded music</span>
+            </div>
+          </div>
+          <div class="local-actions">
+            <button class="local-add" id="localAdd" type="button">Add songs</button>
+            <input id="localFiles" type="file" accept="audio/*" multiple hidden>
+            <button class="local-step" id="localPrevious" type="button" aria-label="Previous local song" disabled>‹</button>
+            <button class="local-toggle" id="localToggle" type="button" aria-label="Play or pause local music" disabled>
+              <span class="local-play" aria-hidden="true"></span>
+            </button>
+            <button class="local-step" id="localNext" type="button" aria-label="Next local song" disabled>›</button>
+          </div>
+          <input class="local-seek" id="localSeek" type="range" min="0" max="100" value="0" aria-label="Seek local song" disabled>
+          <div class="local-bottom">
+            <span id="localTime">0:00 / 0:00</span>
+            <div class="local-options">
+              <button class="local-mode" id="localShuffle" type="button" aria-label="Shuffle local songs" aria-pressed="false">Shuffle</button>
+              <button class="local-mode" id="localRepeat" type="button" aria-label="Repeat local songs" aria-pressed="false">Repeat</button>
+              <input class="local-volume" id="localVolume" type="range" min="0" max="100" value="50" aria-label="Local music volume">
+            </div>
+          </div>
+          <audio id="localAudio" preload="metadata"></audio>
+        </section>
+      </div>
+
+      <aside class="side-panel">
+        <div class="side-section">
+          <div class="section-title">
+            <h2>Today</h2>
+            <span id="todayCount">0 sprints</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat">
+              <strong id="focusMinutes">0</strong>
+              <span>minutes</span>
+            </div>
+            <div class="stat">
+              <strong id="sessionsCount">0</strong>
+              <span>sessions</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-section history-section">
+          <div class="section-title">
+            <h2>Recent</h2>
+            <button class="text-button" id="clearButton" type="button">Clear</button>
+          </div>
+          <div class="history-list" id="historyList">
+            <div class="empty-state">Completed sprints appear here.</div>
+          </div>
+        </div>
+
+      </aside>
+    </section>
+  </main>
+
+  <dialog class="spotify-dialog" id="spotifyDialog">
+    <form method="dialog" id="spotifySetupForm">
+      <div class="dialog-heading">
+        <div>
+          <span class="dialog-kicker">SPOTIFY SETUP</span>
+          <h2>Connect your account</h2>
+        </div>
+        <button class="dialog-close" value="cancel" aria-label="Close setup" type="submit">×</button>
+      </div>
+      <p>Enter a Spotify application Client ID. Add this redirect URI in its app settings:</p>
+      <code id="spotifyRedirectUri"></code>
+      <label for="spotifyClientId">Client ID</label>
+      <input id="spotifyClientId" type="text" autocomplete="off" required placeholder="Paste your Spotify Client ID">
+      <div class="dialog-actions">
+        <button class="dialog-secondary" value="cancel" type="submit">Cancel</button>
+        <button class="dialog-primary" id="spotifySaveClient" value="default" type="submit">Continue to Spotify</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span class="toast-icon" id="toastIcon" aria-hidden="true"></span>
+    <span class="toast-message" id="toastMessage"></span>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
